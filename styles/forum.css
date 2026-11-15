@@ -1,0 +1,78 @@
+/* Community forum questions: the public form (/forum) and the committee's
+   view of what comes in (/forum-questions). Reuses .modal, .field, .card,
+   .pres-chip and the buttons from the rest of the portal. */
+
+/* Public form ------------------------------------------------------------ */
+.forum-public { max-width: 600px; margin: 0 auto; padding-top: 22px; }
+.forum-intro h2 { margin: 0 0 4px 0; font-size: 22px; font-weight: 700; color: var(--navy); }
+.forum-when { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
+.forum-intro p { margin: 0 0 18px 0; font-size: 14px; line-height: 1.6; color: var(--slate); }
+/* .modal brings the white card look; on this page it sits in the flow and
+   should not animate in like a popup. */
+.forum-card { max-width: none; animation: none; box-shadow: var(--shadow-md); }
+.forum-req, .forum-opt { font-weight: 600; text-transform: none; letter-spacing: 0; margin-left: 4px; }
+.forum-req { color: var(--accent); }
+.forum-opt { color: var(--muted); }
+.forum-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.forum-count { text-align: right; }
+.forum-count.low { color: var(--amber); }
+.forum-card .field input, .forum-card .field select, .forum-card .field textarea { font-size: 16px; } /* no iOS zoom on focus */
+.forum-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.forum-submit { width: 100%; padding: 12px 18px; font-size: 15px; }
+.forum-notice { margin: 16px 0 0 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+.forum-sent p, .forum-closed p { margin: 0 0 16px 0; font-size: 14px; color: var(--slate); line-height: 1.6; }
+.forum-closed p { margin-bottom: 0; }
+
+/* Committee view --------------------------------------------------------- */
+.forum-admin { max-width: 980px; margin: 0 auto; padding-top: 18px; }
+.forum-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--shadow-sm); padding: 14px 16px; margin-bottom: 14px;
+}
+.forum-bar-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.forum-bar-link { font-size: 13px; color: var(--slate); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.forum-bar-link a { color: var(--navy-light); font-weight: 600; word-break: break-all; }
+.forum-link-btn {
+  background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px;
+  font: inherit; font-size: 12px; color: var(--slate); cursor: pointer;
+}
+.forum-link-btn:hover { border-color: var(--navy-light); color: var(--navy); }
+.forum-state { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; padding: 2px 8px; border-radius: 20px; }
+.forum-state.is-open { background: var(--accent-soft); color: var(--accent); }
+.forum-state.is-closed { background: rgba(164,52,58,0.1); color: var(--red); }
+.forum-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.forum-bar-actions button { font-size: 13px; padding: 8px 14px; }
+.forum-close-btn { color: var(--red); }
+
+.forum-filters { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.forum-filters .pres-chips { margin: 0 0 12px 0; }
+.forum-chip-count { font-weight: 400; opacity: 0.75; margin-left: 2px; }
+.forum-search {
+  flex: 0 1 280px; min-width: 180px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font: inherit; font-size: 13.5px; color: var(--navy); background: #fff; margin-bottom: 12px;
+}
+.forum-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.forum-list { display: flex; flex-direction: column; gap: 10px; }
+.forum-q { border-left-color: var(--blue); padding: 16px 18px; }
+.forum-q.status-answered { border-left-color: var(--accent); opacity: 0.8; }
+.forum-q.status-dismissed { border-left-color: var(--muted); opacity: 0.65; }
+.forum-q-text { margin: 0 0 10px 0; font-size: 15px; line-height: 1.55; color: var(--navy); white-space: pre-wrap; overflow-wrap: anywhere; }
+.forum-q-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--slate); }
+.forum-q-name { font-weight: 700; color: var(--navy-light); }
+.forum-q-meta a { color: var(--navy-light); }
+.forum-q-status { font-weight: 700; }
+.forum-q-status.answered { color: var(--accent); }
+.forum-q-status.dismissed { color: var(--muted); }
+.forum-q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.forum-q-actions button { font-size: 12.5px; padding: 6px 12px; }
+
+/* Large text: for reading questions off a laptop or projector at the forum. */
+.forum-large .forum-q-text { font-size: 22px; line-height: 1.45; }
+.forum-large .forum-q-meta { font-size: 15px; }
+
+@media (max-width: 640px) {
+  .forum-public { padding-top: 14px; }
+  .forum-search { flex: 1 1 100%; }
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getCurrentEmail } from '../lib/currentUser';
 import { isAdmin, isLimited, limitedMayOpen } from '../lib/admin';
-import { SHOW_RFP_SCORING } from '../lib/features';
+import { SHOW_FORUM, SHOW_RFP_SCORING } from '../lib/features';
 
 function HomeIcon() {
   return (
@@ -58,6 +58,12 @@ function ScoringIcon() {
   );
 }
 
+function ForumIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" /><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9v.3" /><path d="M12 14.2h.01" /></svg>
+  );
+}
+
 function AccountIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8.4" r="3.4" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
@@ -80,11 +86,17 @@ const ALL_NAV_ITEMS = [
   { key: 'presentations', href: '/presentations', label: 'Presentations', Icon: PresentationsIcon },
   { key: 'invoices', href: '/invoices', label: 'Invoices', Icon: InvoicesIcon },
   { key: 'scoring', href: '/scoring', label: 'RFP Scoring', Icon: ScoringIcon },
+  { key: 'forum', href: '/forum-questions', label: 'Forum Questions', Icon: ForumIcon },
   { key: 'account', href: '/my-account', label: 'My Account', Icon: AccountIcon }
 ];
 
 // Menus list only the sections currently switched on (see lib/features.js).
-const NAV_ITEMS = ALL_NAV_ITEMS.filter((i) => i.key !== 'scoring' || SHOW_RFP_SCORING);
+const NAV_ITEMS = ALL_NAV_ITEMS.filter((i) => (i.key !== 'scoring' || SHOW_RFP_SCORING) && (i.key !== 'forum' || SHOW_FORUM));
+
+// Each optional section adds a link, so the inline desktop nav needs a wider
+// window before it fits (see styles/desktopNav.css).
+const EXTRA_LINKS = (SHOW_RFP_SCORING ? 1 : 0) + (SHOW_FORUM ? 1 : 0);
+const NAV_WIDTH_CLASS = EXTRA_LINKS >= 2 ? ' nav-wide nav-wider' : EXTRA_LINKS === 1 ? ' nav-wide' : '';
 
 const PAGE_NAME_STYLE = {
   fontSize: 'clamp(10px, 3.1vw, 13px)',
@@ -138,7 +150,7 @@ export default function Header({ active }) {
   }, [menuOpen]);
 
   return (
-    <div className={'site-header' + (SHOW_RFP_SCORING ? ' nav-wide' : '')}>
+    <div className={'site-header' + NAV_WIDTH_CLASS}>
       <header>
         <div className="header-left">
           <Link href="/" aria-label="Home" style={{ display: 'flex', flex: 'none' }}>

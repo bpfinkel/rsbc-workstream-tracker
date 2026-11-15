@@ -5,6 +5,11 @@ import { USER_EMAIL_HEADER, USER_ID_HEADER } from './lib/userHeaders';
 
 const PUBLIC_PATHS = ['/login', '/forgot-password', '/reset-password', '/auth/callback', '/rsbc-logo.jpg', '/api/favicon', '/api/apple-touch-icon'];
 const SERVICE_PATHS = ['/api/drafts/import'];
+// Public pages for people who are not committee members: the community forum
+// question form and the one endpoint it uses (accepts a question, reports
+// whether the form is open, never returns submitted data). Exact matches only,
+// so the committee's /forum-questions page and API stay behind sign-in.
+const PUBLIC_EARLY_PATHS = ['/forum', '/api/forum'];
 // Images every page shows, the same for everyone. No session check needed, so
 // they skip the round trip to Supabase's auth server.
 const ASSET_PATHS = ['/rsbc-logo.jpg', '/api/favicon', '/api/apple-touch-icon'];
@@ -56,7 +61,7 @@ export async function middleware(request, event) {
   // Server-to-server routes (e.g. the recurring Cowork task importing draft
   // tasks) authenticate with their own shared secret, not a browser session —
   // skip the Supabase cookie check entirely rather than trying to fake a user.
-  if (SERVICE_PATHS.includes(earlyPathname) || ASSET_PATHS.includes(earlyPathname)) {
+  if (SERVICE_PATHS.includes(earlyPathname) || ASSET_PATHS.includes(earlyPathname) || PUBLIC_EARLY_PATHS.includes(earlyPathname)) {
     return passThrough(request);
   }
 

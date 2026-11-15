@@ -8,7 +8,7 @@ import { UNKNOWN_LOCATION, normalizeLocation } from '../lib/meetingLocation';
 import { ZOOM_LINK, ZOOM_MEETING_ID, ZOOM_PASSCODE } from '../lib/zoom';
 import { RFP_PHASE_ORDER, RFP_SCORES_DUE } from '../lib/rfpCriteria';
 import ScoringProgress, { phaseProgress } from '../components/ScoringProgress';
-import { SHOW_RFP_SCORING } from '../lib/features';
+import { SHOW_FORUM, SHOW_RFP_SCORING } from '../lib/features';
 import { loadWithCache, preload } from '../lib/dataCache';
 
 function ChevronRightIcon() {
@@ -101,6 +101,12 @@ function SmallDocIcon() {
   );
 }
 
+function ForumIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" /><path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9v.3" /><path d="M12 14.2h.01" /></svg>
+  );
+}
+
 const HUB_ITEMS = [
   { href: '/tasks', title: 'Tasks', tone: 'blue', Icon: TasksIcon },
   { href: '/roster', title: 'Roster', tone: 'accent', Icon: RosterIcon },
@@ -110,8 +116,9 @@ const HUB_ITEMS = [
   { href: '/presentations', title: 'Presentations', tone: 'indigo', Icon: PresentationsIcon },
   { href: '/invoices', title: 'Invoices', tone: 'gold', Icon: InvoicesIcon },
   { href: '/scoring', title: 'RFP Scoring', tone: 'amber', Icon: ScoringIcon },
+  { href: '/forum-questions', title: 'Forum Questions', tone: 'red', Icon: ForumIcon },
   { href: '/my-account', title: 'My Account', tone: 'slate', Icon: AccountIcon }
-].filter((i) => i.href !== '/scoring' || SHOW_RFP_SCORING);
+].filter((i) => (i.href !== '/scoring' || SHOW_RFP_SCORING) && (i.href !== '/forum-questions' || SHOW_FORUM));
 
 // Same conventions as the Tasks page, so a deadline reads identically wherever
 // it appears: local midnight-to-midnight day counting, M/D/YYYY dates.

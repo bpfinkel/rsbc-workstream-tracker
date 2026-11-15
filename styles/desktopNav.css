@@ -8,9 +8,11 @@
    be truncated, so the hamburger takes over instead. Measured October 28, 2026,
    after Presentations and Invoices were added:
    - 1350px with RFP Scoring hidden: nine links plus Admin need about 1,345px.
-   - 1450px with RFP Scoring shown (one more link, about 95px wider). Header.js
-     marks that case with .nav-wide, so the breakpoint follows the
-     SHOW_RFP_SCORING switch in lib/features.js without anyone editing this. */
+   - RFP Scoring adds about 97px and Forum Questions about 124px (measured
+     November 15, 2026). Header.js marks one optional link shown with
+     .nav-wide (1475px, enough for either) and both with .nav-wider (1575px),
+     so the breakpoint follows SHOW_RFP_SCORING and SHOW_FORUM in
+     lib/features.js without anyone editing this. */
 .desktop-nav { display: none; }
 .desktop-nav-link {
   display: flex; align-items: center; gap: 6px;
@@ -36,7 +38,14 @@
   .site-header:not(.nav-wide) .nav-menu-wrap > .nav-menu { display: none; }
 }
 
-@media (min-width: 1450px) {
+@media (min-width: 1475px) {
+  .site-header:not(.nav-wider) header { gap: 20px; }
+  .site-header:not(.nav-wider) .desktop-nav { display: flex; align-items: center; gap: 2px; }
+  .site-header:not(.nav-wider) .nav-menu-wrap > .hamburger-btn,
+  .site-header:not(.nav-wider) .nav-menu-wrap > .nav-menu { display: none; }
+}
+
+@media (min-width: 1575px) {
   header { gap: 20px; }
   .desktop-nav { display: flex; align-items: center; gap: 2px; }
   .nav-menu-wrap > .hamburger-btn,
