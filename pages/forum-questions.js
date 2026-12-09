@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
 import Header from '../components/Header';
-import { FORUM_EVENT } from '../lib/forum';
+import { FORUM_EVENT, FORUM_PUBLIC_URL } from '../lib/forum';
 
 // Committee view of the questions the public submits on /forum. Members read
 // them; admins also see email addresses, mark questions answered or dismissed,
@@ -49,7 +49,7 @@ export default function ForumQuestionsPage() {
   const [large, setLarge] = useState(false);
   const [busy, setBusy] = useState(null);
   const [copied, setCopied] = useState(false);
-  const [publicUrl, setPublicUrl] = useState('/forum');
+  const publicUrl = FORUM_PUBLIC_URL;
 
   const load = useCallback(() => {
     return fetch('/api/forum-questions')
@@ -63,7 +63,6 @@ export default function ForumQuestionsPage() {
   }, []);
 
   useEffect(() => {
-    setPublicUrl(`${window.location.origin}/forum`);
     load();
     const t = setInterval(() => {
       if (document.visibilityState === 'visible') load();
@@ -150,7 +149,7 @@ export default function ForumQuestionsPage() {
               {data ? (
                 <span className={'forum-state ' + (data.open ? 'is-open' : 'is-closed')}>{data.open ? 'Open' : 'Closed'}</span>
               ) : null}{' '}
-              <a href="/forum" target="_blank" rel="noreferrer">{publicUrl.replace(/^https?:\/\//, '')}</a>
+              <a href={publicUrl} target="_blank" rel="noreferrer">{publicUrl.replace(/^https?:\/\//, '')}</a>
               <button type="button" className="forum-link-btn" onClick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button>
             </div>
           </div>
