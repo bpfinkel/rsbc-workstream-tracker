@@ -1,28 +1,13 @@
-import pdfParse from 'pdf-parse/lib/pdf-parse.js';
-import { parseAgendaLocation, parseAgendaTime, UNKNOWN_LOCATION } from '../../lib/meetingLocation';
-import { parseRsbcMeetings, RSBC_SOURCE_URL } from '../../lib/rsbcSchedule';
+import { loadRsbcMeetings, agendaDetails, publicMeeting } from '../../lib/rsbcMeetings';
+import { UNKNOWN_LOCATION } from '../../lib/meetingLocation';
+import { RSBC_SOURCE_URL } from '../../lib/rsbcSchedule';
 
-const SOURCE_URL = RSBC_SOURCE_URL;
-
-// Read the location — and, since the PDF is already being fetched, the time —
-// straight out of the posted agenda rather than trusting the schedule table:
-// the committee decides virtual vs. in-person meeting by meeting (and when it
-// does meet in person the building varies), and the table has shipped at least
-// one AM/PM typo the agenda itself got right. The parsing lives in
-// lib/meetingLocation.js so it can be tested directly.
-async function detectAgendaDetails(agendaUrl) {
-  if (!agendaUrl) return { location: UNKNOWN_LOCATION, time: null };
-  try {
-    const pdfRes = await fetch(agendaUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (RSBC Workstream Tracker)' } });
-    if (!pdfRes.ok) return { location: UNKNOWN_LOCATION, time: null };
-    const buf = Buffer.from(await pdfRes.arrayBuffer());
-    const { text } = await pdfParse(buf);
-    return { location: parseAgendaLocation(text), time: parseAgendaTime(text) };
-  } catch (err) {
-    return { location: UNKNOWN_LOCATION, time: null };
-  }
-}
-
+// Read the location — and, since the PDF is already being read, the time —
+// straight out of the agenda rather than trusting the schedule table: the
+// committee decides virtual vs. in-person meeting by meeting (and when it does
+// meet in person the building varies), and the table has shipped at least one
+// AM/PM typo the agenda itself got right. The parsing lives in
+// lib/meetingLocation.js; the sources and merge live in lib/rsbcMeetings.js.
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', ['GET']);
@@ -30,31 +15,34 @@ export default async function handler(req, res) {
   }
   const todayET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   try {
-    const pageRes = await fetch(SOURCE_URL, { headers: { 'User-Agent': 'Mozilla/5.0 (RSBC Workstream Tracker)' } });
-    if (!pageRes.ok) throw new Error('Committee website returned ' + pageRes.status);
-    const html = await pageRes.text();
-    const meetings = parseRsbcMeetings(html);
-    const nextIndex = meetings.findIndex((m) => m.date >= todayET);
-    const lastIndex = nextIndex === -1 ? meetings.length - 1 : nextIndex - 1;
+    const { meetings, nextIndex, lastIndex, sources } = await loadRsbcMeetings();
     const [nextDetails, lastDetails] = await Promise.all([
-      nextIndex >= 0 ? detectAgendaDetails(meetings[nextIndex].agendaUrl) : Promise.resolve({ location: UNKNOWN_LOCATION, time: null }),
-      lastIndex >= 0 ? detectAgendaDetails(meetings[lastIndex].agendaUrl) : Promise.resolve({ location: UNKNOWN_LOCATION, time: null })
+      agendaDetails(nextIndex >= 0 ? meetings[nextIndex] : null),
+      agendaDetails(lastIndex >= 0 ? meetings[lastIndex] : null)
     ]);
     // The agenda's time overrides the table's whenever the agenda states one —
     // it's the more authoritative, meeting-specific document.
     if (nextIndex >= 0 && nextDetails.time) meetings[nextIndex] = { ...meetings[nextIndex], time: nextDetails.time };
     if (lastIndex >= 0 && lastDetails.time) meetings[lastIndex] = { ...meetings[lastIndex], time: lastDetails.time };
-    res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=3600');
+
+    const failed = Object.entries(sources).filter(([, s]) => !s.ok).map(([k, s]) => `${k}: ${s.error}`);
+    if (failed.length) console.warn('[meetings] sources unavailable:', failed.join('; '));
+
+    // Only an empty list is worth a banner; one source down is routine now.
+    const error = meetings.length ? null : failed.join('; ') || 'No meetings found';
+    res.setHeader('Cache-Control', error ? 'no-store' : 's-maxage=1800, stale-while-revalidate=3600');
     return res.status(200).json({
-      meetings,
+      meetings: meetings.map(publicMeeting),
       nextIndex,
       lastIndex,
       todayET,
       location: nextDetails.location,
       lastLocation: lastDetails.location,
-      sourceUrl: SOURCE_URL
+      sources,
+      error,
+      sourceUrl: RSBC_SOURCE_URL
     });
   } catch (err) {
-    return res.status(200).json({ meetings: [], nextIndex: -1, lastIndex: -1, todayET, location: UNKNOWN_LOCATION, lastLocation: UNKNOWN_LOCATION, error: err.message, sourceUrl: SOURCE_URL });
+    return res.status(200).json({ meetings: [], nextIndex: -1, lastIndex: -1, todayET, location: UNKNOWN_LOCATION, lastLocation: UNKNOWN_LOCATION, error: err.message, sourceUrl: RSBC_SOURCE_URL });
   }
 }

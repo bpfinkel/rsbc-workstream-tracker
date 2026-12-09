@@ -7,6 +7,7 @@ import { UNKNOWN_LOCATION, mapLinks, normalizeLocation } from '../lib/meetingLoc
 // the same details — one definition, two readers.
 import { ZOOM_LINK, ZOOM_DIAL_IN, ZOOM_MEETING_ID, ZOOM_PASSCODE } from '../lib/zoom';
 import { loadWithCache } from '../lib/dataCache';
+import { driveEmbedUrl } from '../lib/driveEmbed';
 
 function formatFullDate(dateStr) {
   if (!dateStr) return '';
@@ -20,7 +21,10 @@ function formatShortDate(dateStr) {
   return `${m}/${d}/${y}`;
 }
 
+// District-posted PDFs go through Google's viewer; agendas and minutes read
+// from the committee's Drive embed Drive's own preview.
 function embedUrl(pdfUrl) {
+  if (/^https:\/\/drive\.google\.com\//.test(pdfUrl)) return driveEmbedUrl(pdfUrl);
   return `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true`;
 }
 
@@ -131,7 +135,7 @@ function MeetingHighlightCard({ meeting, location, openPdf, onOpenMaps }) {
   return (
     <div className="card next-meeting-card">
       <p className="nm-date">{formatFullDate(meeting.date)}</p>
-      <p className="nm-time">{meeting.time} ET</p>
+      <p className="nm-time">{meeting.time ? `${meeting.time} ET` : 'Time to be announced'}</p>
       <MeetingLocation location={location} onOpenMaps={onOpenMaps} />
       <div className="zoom-callout">
         <div className="zb-label">Zoom Details</div>
@@ -251,7 +255,7 @@ export default function Meetings() {
                 nextMeeting ? (
                   <MeetingHighlightCard meeting={nextMeeting} location={location} openPdf={openPdf} onOpenMaps={setMapTarget} />
                 ) : (
-                  <div className="empty">No upcoming meeting found on the committee's public schedule.</div>
+                  <div className="empty">No upcoming meeting found on the committee's schedule.</div>
                 )
               ) : null}
             </div>
@@ -266,7 +270,7 @@ export default function Meetings() {
                 lastMeeting ? (
                   <MeetingHighlightCard meeting={lastMeeting} location={lastLocation} openPdf={openPdf} onOpenMaps={setMapTarget} />
                 ) : (
-                  <div className="empty">No prior meeting found on the committee's public schedule.</div>
+                  <div className="empty">No prior meeting found on the committee's schedule.</div>
                 )
               ) : null}
             </div>
